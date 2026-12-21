@@ -1,0 +1,7 @@
+*.exe
+tadc-world
+*.zip
+*.log
+*.o
+.env
+node_modules/

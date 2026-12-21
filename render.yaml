@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tadc-ss
+    runtime: docker
+    plan: free
+    dockerfilePath: ./render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    numInstances: 1
+    envVars:
+      - key: TADC_CODE
+        sync: false
