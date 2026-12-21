@@ -5,15 +5,15 @@ This profile targets one world snapshot every 40 ms and pauses the simulation wh
 ## Deploy
 
 1. Use this repository or a fork in [Render](https://dashboard.render.com/). Create a Blueprint with the root `render.yaml`. The Blueprint uses `./render` as the Docker context.
-2. Supply a private **TADC_CODE** when prompted. Generate a new 16-digit hexadecimal code locally with the command below.
+2. Set **TADC_CODE** to `public` for code-free access or a private 16-digit hexadecimal code. The command below generates a private code.
 3. When deployed, visit `https://YOUR-SERVICE.onrender.com/health`. A healthy service returns `ok`.
-4. In the game, enter the service hostname without a path and the same code. Public hostname connections use HTTPS.
+4. In the game, enter the service hostname without a path under **Multiplayer → Direct Connect**. Only private servers prompt for the code. Public hostname connections use HTTPS.
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(8).toString('hex'))"
 ```
 
-For manual setup choose a Docker web service, set the Dockerfile path to `./render/Dockerfile`, the context to `./render`, the health check to `/health`, and set the secret above. Run one instance. The web service binds to 0.0.0.0 and reads Render's PORT. A service restart resets the world.
+For manual setup choose a Docker web service, set the Dockerfile path to `./render/Dockerfile`, the context to `./render`, the health check to `/health`, and set TADC_CODE. Run one instance. The web service binds to 0.0.0.0 and reads Render's PORT. A service restart resets the world.
 
 If you set the service Root Directory to `render`, use `./Dockerfile` and context `.`. Existing services with the repository root as context and `./render/Dockerfile` also work.
 

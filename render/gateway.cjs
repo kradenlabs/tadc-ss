@@ -8,7 +8,8 @@ module.exports = function serve({folder, interval, pauseEmpty}) {
   const port = Number(process.env.PORT || 10000);
   const bind = process.env.TADC_BIND || '127.0.0.1';
   const code = (process.env.TADC_CODE || randomBytes(8).toString('hex')).toLowerCase();
-  if (!/^[a-f0-9]{16}$/.test(code)) throw Error('TADC_CODE must contain 16 hex digits');
+  const isPublic = code === 'public';
+  if (!isPublic && !/^[a-f0-9]{16}$/.test(code)) throw Error('Use public or 16 hex digits for TADC_CODE');
   if (process.env.RENDER && !process.env.TADC_CODE) throw Error('Configure TADC_CODE in Render');
   const inputSize = 112, frameSize = 5800;
   const slots = [null, null];
@@ -60,11 +61,15 @@ module.exports = function serve({folder, interval, pauseEmpty}) {
     const send = (status,body='') => {res.writeHead(status);res.end(body);};
     const healthy = lastFrame>0 && ((pauseEmpty && idle && !waiting) || Date.now()-lastFrame<3000);
     if(req.method==='GET' && req.url==='/health')return send(healthy?200:503,healthy?'ok':'starting');
+    if(req.method==='GET' && req.url==='/v1/status'){
+      res.setHeader('Content-Type','application/json');
+      return send(healthy?200:503,JSON.stringify({public:isPublic,players:slots.filter(Boolean).length,capacity:slots.length}));
+    }
     if(req.method!=='POST'||req.headers.origin||req.headers['transfer-encoding'])return send(400);
     if(!healthy)return send(503);
     const auth=req.headers.authorization||'';
     if(req.url==='/v1/join'){
-      if(!same(auth,'Bearer '+code))return send(403);
+      if(!isPublic && !same(auth,'Bearer '+code))return send(403);
       if(idle)lastFrame=Date.now();
       const i=slots.indexOf(null);
       if(i<0)return send(409);
@@ -96,7 +101,8 @@ module.exports = function serve({folder, interval, pauseEmpty}) {
   server.setTimeout(15000,s=>s.destroy());
   server.listen(port,bind,()=>{
     console.log('TADC Sandbox on '+bind+':'+port+' | '+(1000/interval)+' Hz | '+(pauseEmpty?'pause when empty':'always running'));
-    if(!process.env.TADC_CODE)console.log('Private join code: '+code);
+    if(isPublic)console.log('PUBLIC - anyone with the address can join and build.');
+    else if(!process.env.TADC_CODE)console.log('Private join code: '+code);
   });
   function shutdown(){clearTimeout(timer);server.close();process.exit(0);}
   process.on('SIGTERM',shutdown);

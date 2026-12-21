@@ -20,6 +20,10 @@ choice /C 12 /M "Choose network"
 set "TADC_BIND=127.0.0.1"
 if errorlevel 2 set "TADC_BIND=0.0.0.0"
 if "%TADC_BIND%"=="0.0.0.0" ipconfig | findstr /I "IPv4"
+if not defined TADC_CODE (
+ choice /C 12 /M "1 Private with generated code, 2 Public for anyone with the address"
+ if errorlevel 2 set "TADC_CODE=public"
+)
 echo Use 127.0.0.1 on this PC or your private IPv4 on LAN. Ctrl+C to stop.
 node server.cjs
 pause

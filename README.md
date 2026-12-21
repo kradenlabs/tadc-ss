@@ -1,6 +1,6 @@
 # TADC Sandbox server software
 
-Run a private two-player world for [TADC Sandbox](https://github.com/kradenlabs/tadc). The game build must have **Multiplayer → Server Hosting → Connect** enabled. The original LAN-only v0.1.0 client cannot connect.
+Run a public or private two-player world for [TADC Sandbox](https://github.com/kradenlabs/tadc). Use game v0.2.0 or newer for Quick Join. The original LAN-only v0.1.0 client cannot connect.
 
 | | [Render web service](render/) | [Home server](home-server/) |
 | --- | --- | --- |
@@ -13,9 +13,15 @@ Both profiles use the same 10 ms physics steps, so a faster update rate keeps th
 
 ## Join a world
 
-Open **Multiplayer → Server Hosting**. Enter the hostname or private IPv4 address, press Enter, then enter the server's private 16-digit hexadecimal code. Players take the Pomni and Jax slots. Both can build, throw balls, and ride together. Pomni can recruit followers.
+Choose **Multiplayer → Quick Join** to try the public list automatically. Press Right on Quick Join to select a server, then Enter to join it. Press R to refresh. **Direct Connect** accepts a hostname or IP address and prompts for a code only on private servers. Players take the Pomni and Jax slots.
 
-World state lives in memory. A restart, redeploy or service shutdown resets it. Share the code only with people you trust. Players control their own movement and can remove each other's props.
+## Public and private access
+
+Set **TADC_CODE** to the literal value `public` to let anyone who can reach the server join and build. For a private world use 16 hexadecimal digits. Restart or redeploy after changing the value. Check `/v1/status` for the public flag, players and capacity. Each player still receives a separate session token.
+
+The directory is opt-in. Add public HTTPS hostnames to [public-servers.txt](public-servers.txt), one per line, with no codes, ports or paths. The game reads the list from this repository on entering Multiplayer, with the original server as an offline fallback. It tries up to 32 listed hosts in order. Setting a code to public does not automatically advertise the server.
+
+World state lives in memory. A restart, redeploy or service shutdown resets it. For private servers, share the code only with people you trust. Players control their own movement and can remove each other's props.
 
 ## Project layout
 
