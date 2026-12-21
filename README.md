@@ -19,7 +19,7 @@ World state lives in memory. A restart, redeploy or service shutdown resets it. 
 
 ## Project layout
 
-The two folders contain the profile entry points and build instructions. Keep the shared files at the repository root. `world.cpp` runs NPCs, rides, props and ball physics. `Wire.h` defines the binary protocol. `gateway.cjs` handles HTTP, access codes and session slots using Node built-ins. No npm packages are required.
+The two folders contain the profile entry points and build instructions. The shared engine and gateway live under `render/` so that folder can deploy independently. Build the home profile from the full repository. `world.cpp` runs NPCs, rides, props and ball physics. `Wire.h` defines the binary protocol. `gateway.cjs` handles HTTP, access codes and session slots using Node built-ins. No npm packages are required.
 
 Run `node smoke.cjs home-server` or `node smoke.cjs render` after compiling the selected engine. For an end-to-end test on Windows, run `node integration.cjs "C:\Games\TADC - Sandbox.exe" home-server` or substitute `render`. This starts two hidden clients on loopback.
 

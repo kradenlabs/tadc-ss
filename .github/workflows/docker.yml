@@ -1,0 +1,23 @@
+name: Docker smoke test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run both supported contexts
+        run: |
+          set -eu
+          export TADC_CODE="$(openssl rand -hex 8)"
+          for context in render .; do
+            docker build -f render/Dockerfile -t tadc-test "$context"
+            id=$(docker run -d -e TADC_CODE -e PORT=11000 -p 127.0.0.1:11000:11000 tadc-test)
+            if ! curl -fsS --retry 6 --retry-connrefused --retry-delay 1 http://127.0.0.1:11000/health | grep -qx ok; then
+              docker logs "$id"
+              exit 1
+            fi
+            docker rm -f "$id"
+          done

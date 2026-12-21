@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     dockerfilePath: ./render/Dockerfile
-    dockerContext: .
+    dockerContext: ./render
     healthCheckPath: /health
     numInstances: 1
     envVars:

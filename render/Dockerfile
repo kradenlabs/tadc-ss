@@ -1,16 +1,19 @@
 FROM alpine:3.23 AS build
 RUN apk add --no-cache g++
 WORKDIR /src
-COPY world.cpp Wire.h ./
-RUN g++ -std=c++17 -Os -flto -s -ffunction-sections -fdata-sections -Wl,--gc-sections world.cpp -o tadc-world
+# Support the Render subdirectory and existing services using the repo root.
+COPY . .
+RUN set -eu; \
+    if [ -f render/world.cpp ]; then cd render; fi; \
+    mkdir /out; \
+    cp gateway.cjs server.cjs /out/; \
+    g++ -std=c++17 -Os -flto -s -ffunction-sections -fdata-sections -Wl,--gc-sections world.cpp -o /out/tadc-world
 
 FROM alpine:3.23
 RUN apk add --no-cache nodejs libstdc++ && adduser -D circus
 WORKDIR /app
-COPY --from=build /src/tadc-world ./render/tadc-world
-COPY gateway.cjs ./
-COPY render/server.cjs ./render/
+COPY --from=build /out/ ./
 ENV TADC_BIND=0.0.0.0
 USER circus
 EXPOSE 10000
-CMD ["node","render/server.cjs"]
+CMD ["node","server.cjs"]

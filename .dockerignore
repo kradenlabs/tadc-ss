@@ -1,7 +1,7 @@
 *
-!world.cpp
-!Wire.h
-!gateway.cjs
-!render/
+!render
+render/*
+!render/world.cpp
+!render/Wire.h
+!render/gateway.cjs
 !render/server.cjs
-!render/Dockerfile
