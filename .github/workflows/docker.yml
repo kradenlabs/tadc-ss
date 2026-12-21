@@ -15,7 +15,11 @@ jobs:
           for context in render .; do
             docker build -f render/Dockerfile -t tadc-test "$context"
             id=$(docker run -d -e TADC_CODE -e PORT=11000 -p 127.0.0.1:11000:11000 tadc-test)
-            if ! curl -fsS --retry 6 --retry-connrefused --retry-delay 1 http://127.0.0.1:11000/health | grep -qx ok; then
+            for attempt in {1..15}; do
+              if curl -fs --max-time 2 http://127.0.0.1:11000/health | grep -qx ok; then break; fi
+              sleep 1
+            done
+            if ! curl -fsS --max-time 3 http://127.0.0.1:11000/health | grep -qx ok; then
               docker logs "$id"
               exit 1
             fi
