@@ -23,6 +23,12 @@ The directory is opt-in. Add public HTTPS hostnames to [public-servers.txt](publ
 
 World state lives in memory. A restart, redeploy or service shutdown resets it. For private servers, share the code only with people you trust. Players control their own movement and can remove each other's props.
 
+## Server admin
+
+Set **TADC_AP** in the server environment and restart. Use a strong password separate from **TADC_CODE**, even for a public world. Without an admin password, the dashboard is disabled. Use the service's HTTPS address on Render or `http://127.0.0.1:10000/` on the host PC. Plain HTTP does not encrypt your password. For remote administration use HTTPS.
+
+The dashboard shows server status, player slots, location, uptime and target update rate. Pause new joins without interrupting connected players, resume joins, or disconnect a player. Disconnecting a player does not ban them. Pausing joins lasts until you resume or restart. Sign out when finished. Sessions expire after 30 minutes and refreshing the page requires signing in again.
+
 ## Project layout
 
 The two folders contain the profile entry points and build instructions. The shared engine and gateway live under `render/` so that folder can deploy independently. Build the home profile from the full repository. `world.cpp` runs NPCs, rides, props and ball physics. `Wire.h` defines the binary protocol. `gateway.cjs` handles HTTP, access codes and session slots using Node built-ins. No npm packages are required.

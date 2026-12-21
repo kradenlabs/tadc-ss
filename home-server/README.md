@@ -11,6 +11,18 @@ The home profile targets a new world snapshot every 20 ms and runs even when emp
 
 For a source build, clone the full repository and run `home-server\build.bat` with MinGW-w64 installed. The build uses C++17 and -O3.
 
+## Server admin
+
+Set **TADC_AP** in the environment of the process launching the server. For a temporary password in Windows PowerShell, run these commands inside the home-server folder. The password prompt hides what you type.
+
+```powershell
+$secret = Read-Host 'Admin password' -AsSecureString
+$env:TADC_AP = [System.Net.NetworkCredential]::new('', $secret).Password
+try { .\Start-Server.bat } finally { Remove-Item Env:TADC_AP }
+```
+
+Open `http://127.0.0.1:10000/` on the host PC. The same page is available at the host IP and port in LAN mode. Use HTTPS for remote administration because plain HTTP does not encrypt credentials. Without TADC_AP, admin access is disabled.
+
 ## Linux
 
 Install g++ and Node.js 24. Run these commands from the repository root.

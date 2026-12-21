@@ -5,3 +5,6 @@ render/*
 !render/Wire.h
 !render/gateway.cjs
 !render/server.cjs
+!render/admin.cjs
+!render/admin.js
+!render/admin.html

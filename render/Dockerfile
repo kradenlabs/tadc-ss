@@ -6,7 +6,7 @@ COPY . .
 RUN set -eu; \
     if [ -f render/world.cpp ]; then cd render; fi; \
     mkdir /out; \
-    cp gateway.cjs server.cjs /out/; \
+    cp gateway.cjs server.cjs admin.js admin.cjs admin.html /out/; \
     g++ -std=c++17 -Os -flto -s -ffunction-sections -fdata-sections -Wl,--gc-sections world.cpp -o /out/tadc-world
 
 FROM alpine:3.23

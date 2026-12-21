@@ -3,3 +3,6 @@
 !Wire.h
 !gateway.cjs
 !server.cjs
+!admin.cjs
+!admin.js
+!admin.html

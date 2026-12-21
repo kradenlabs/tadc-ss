@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Server admin · TADC Sandbox</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#161431;--paper:#fff4d8;--gold:#ffca45;--red:#e84152;--mint:#62e3bd}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;color:var(--ink);background:radial-gradient(ellipse at 50% 40%,#394493 0,#1b2158 58%,#0e1236);font:16px system-ui,sans-serif;padding:48px 16px}
+body:before,body:after{content:"";position:fixed;inset:0 0 auto;height:16px;background:repeating-linear-gradient(115deg,var(--red) 0 20px,var(--paper) 20px 40px);border-bottom:4px solid var(--ink)}
+body:after{top:auto;bottom:0;transform:rotate(180deg)}
+main{width:min(100%,750px);position:relative}
+header{color:var(--paper);text-align:center;margin:0 auto 22px}
+svg{display:block;width:218px;max-width:80%;margin:auto}
+h1,h2,p{margin:0}h1{font:1000 clamp(28px,6vw,48px)/1.05 system-ui,sans-serif;letter-spacing:-.055em;text-shadow:0 4px var(--ink);margin-top:6px}h1 span{color:var(--gold)}
+h2{font-size:25px;letter-spacing:-.04em}
+section{background:var(--paper);border:4px solid;border-radius:17px;padding:clamp(18px,4vw,32px);box-shadow:0 8px var(--ink),inset 0 0 0 5px #ffe5a3}
+#gate{max-width:425px;margin:auto}
+small,label,.tag,footer,dt{font:bold 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+label{display:block;margin:20px 0 6px}
+button,input{color:var(--ink);font:inherit;border:2px solid var(--ink);border-radius:8px;min-height:44px;padding:10px 14px}
+input{width:100%;background:#fffcf1}
+button{cursor:pointer;background:var(--gold);box-shadow:0 3px var(--ink);font-weight:750;transition:transform .12s}
+button:hover{transform:translateY(-1px);filter:brightness(1.05)}
+:focus-visible{outline:3px solid #3856f5;outline-offset:3px}
+button:active{box-shadow:none;transform:translateY(2px)}
+button:disabled{opacity:.55;cursor:wait}
+form button{margin-top:15px;width:100%}
+footer{text-align:center;color:#e6deff;margin-top:28px;overflow-wrap:anywhere}
+#message{background:#ffd4c2;border-radius:6px;font-size:14px;font-weight:600;margin:18px auto 0;padding:12px;width:fit-content}
+#message:empty{display:none}
+#disabled{margin-top:12px;line-height:1.6}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{padding:5px 10px;border-radius:6px;background:var(--mint)}
+.tag[data-warn=true]{background:var(--gold)}
+dl{margin:20px 0 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 0;border-block:2px dashed #c6ab83}
+dt{color:#69563d}dd{font-size:19px;font-weight:bold;margin:3px 0 0}
+#players{margin:8px 0 16px}
+.slot{min-height:72px;border-bottom:1px solid #dbc69f}
+.slot strong{display:block;font-size:18px}
+.slot span{font-size:14px;color:#615474}
+.secondary{background:transparent;font-size:14px}
+.slot button{background:#ffad99;font-size:14px}
+@media(max-width:540px){dl{grid-template-columns:1fr 1fr}body{padding-block:36px}svg{width:166px}.slot{padding:10px 0}}
+</style>
+<script defer src="/admin/app.js"></script>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 240 90" aria-hidden="true">
+<g fill="#ffca45"><path id="spark" d="M22 26l4 11 10 4-10 4-4 11-4-11-10-4 10-4z"/><use href="#spark" x="196" y="12"/><use href="#spark" x="157" y="-24"/><circle cx="61" cy="21" r="4"/><circle cx="40" cy="68" r="3"/><circle cx="195" cy="37" r="3"/></g>
+<g stroke="#161431" stroke-width="4" stroke-linejoin="round">
+<path fill="#ffca45" d="M120 25V3l29 8-29 8"/>
+<path fill="#ea4253" d="M51 66q46-13 69-45 23 32 69 45v9q-14 20-28 0-14 20-27 0-14 20-28 0-14 20-27 0-14 20-28 0z"/>
+<path fill="#fff4d8" stroke="none" d="M79 65q24-14 41-41l-14 41zm55 0-14-41q18 27 41 41z"/>
+<path d="M51 66h138"/></g>
+<g fill="#ffdf6b"><circle cx="65" cy="74" r="3"/><circle cx="92" cy="74" r="3"/><circle cx="120" cy="74" r="3"/><circle cx="148" cy="74" r="3"/><circle cx="175" cy="74" r="3"/></g>
+</svg>
+<h1><span>TADC</span> Sandbox</h1>
+</header>
+<section id="gate">
+<h2>Server admin</h2>
+<form id="login">
+<label for="password">Admin password</label>
+<input id="password" type="password" autocomplete="current-password" required maxlength="1024" autofocus>
+<button id="submit" disabled>Sign in</button>
+</form>
+<p id="disabled" hidden>Admin access is off. Set <b>TADC_AP</b> in the server environment and restart the service.</p>
+</section>
+<section id="dashboard" hidden>
+<div class="row"><h2>Server admin</h2><span class="tag" id="health"></span></div>
+<dl>
+<div><dt>Players</dt><dd id="count"></dd></div>
+<div><dt>Access</dt><dd id="access"></dd></div>
+<div><dt>Target rate</dt><dd id="rate"></dd></div>
+<div><dt>Uptime</dt><dd id="uptime"></dd></div>
+</dl>
+<div class="row"><strong id="admission"></strong><button id="lock">Pause joins</button></div>
+<div id="players"></div>
+<div class="row"><small id="sync"></small><button id="logout" class="secondary">Sign out</button></div>
+</section>
+<p id="message" role="status"></p>
+<footer id="address"></footer>
+</main>
+</body>
+</html>

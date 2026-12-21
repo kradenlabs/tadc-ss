@@ -13,8 +13,10 @@ module.exports = function serve({folder, interval, pauseEmpty}) {
   if (process.env.RENDER && !process.env.TADC_CODE) throw Error('Configure TADC_CODE in Render');
   const inputSize = 112, frameSize = 5800;
   const slots = [null, null];
+  const admin=require('./admin.cjs')({slots,isPublic,interval,pauseEmpty});
   const exe = process.platform === 'win32' ? 'tadc-world.exe' : 'tadc-world';
-  const world = spawn(path.join(folder,exe), [String(interval)], {stdio:['pipe','pipe','inherit']});
+  const childEnv={...process.env};delete childEnv.TADC_AP;delete childEnv.TADC_CODE;
+  const world = spawn(path.join(folder,exe), [String(interval)], {env:childEnv,stdio:['pipe','pipe','inherit']});
   world.on('error', e => { console.error(e.message); process.exit(1); });
   world.on('exit', () => process.exit(1));
   world.stdin.on('error', () => process.exit(1));
@@ -60,16 +62,18 @@ module.exports = function serve({folder, interval, pauseEmpty}) {
     res.setHeader('Cache-Control','no-store');
     const send = (status,body='') => {res.writeHead(status);res.end(body);};
     const healthy = lastFrame>0 && ((pauseEmpty && idle && !waiting) || Date.now()-lastFrame<3000);
+    if(admin.handle(req,res,healthy))return;
     if(req.method==='GET' && req.url==='/health')return send(healthy?200:503,healthy?'ok':'starting');
     if(req.method==='GET' && req.url==='/v1/status'){
       res.setHeader('Content-Type','application/json');
-      return send(healthy?200:503,JSON.stringify({public:isPublic,players:slots.filter(Boolean).length,capacity:slots.length}));
+      return send(healthy?200:503,JSON.stringify({public:isPublic,locked:admin.locked,players:slots.filter(Boolean).length,capacity:slots.length}));
     }
     if(req.method!=='POST'||req.headers.origin||req.headers['transfer-encoding'])return send(400);
     if(!healthy)return send(503);
     const auth=req.headers.authorization||'';
     if(req.url==='/v1/join'){
       if(!isPublic && !same(auth,'Bearer '+code))return send(403);
+      if(admin.locked)return send(409);
       if(idle)lastFrame=Date.now();
       const i=slots.indexOf(null);
       if(i<0)return send(409);

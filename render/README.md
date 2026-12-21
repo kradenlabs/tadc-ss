@@ -17,6 +17,10 @@ For manual setup choose a Docker web service, set the Dockerfile path to `./rend
 
 If you set the service Root Directory to `render`, use `./Dockerfile` and context `.`. Existing services with the repository root as context and `./render/Dockerfile` also work.
 
+## Server admin
+
+In Render, open your service's **Environment** settings and add **TADC_AP** with a strong, unique admin password. Save and deploy, then visit the base HTTPS address of the service without `/health`. Sign in with that password. Leave TADC_AP unset to disable admin access. Never put the password in the repository, the address bar or the public server list.
+
 ## Local check
 
 From the repository root with Docker installed and TADC_CODE set in the environment, run
