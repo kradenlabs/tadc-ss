@@ -1,2 +1,6 @@
 # One public HTTPS hostname per line. No access codes.
 tadc-server-1.onrender.com
+tadc-server-2.onrender.com
+tadc-server-3.onrender.com
+tadc-server-4.onrender.com
+tadc-server-5.onrender.com
